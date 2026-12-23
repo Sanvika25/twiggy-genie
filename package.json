@@ -1,0 +1,24 @@
+{
+  "name": "twiggy-genie",
+  "version": "1.0.0",
+  "description": "AI-powered food ordering platform with Commerce API and MCP server",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node --env-file=.env src/server.js",
+    "dev": "node --watch --env-file=.env src/server.js",
+    "test:dataset": "node scripts/check-dataset.js",
+    "test:commerce": "node scripts/test-commerce.js"
+  },
+  "dependencies": {
+    "@google/genai": "^3.12.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^12.11.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.2",
+    "zod": "^4.3.6"
+  }
+}

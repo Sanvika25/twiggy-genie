@@ -1,0 +1,230 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f8f7f4">
+  <meta name="description" content="Twiggy Genie — your AI food ordering companion.">
+  <title>Twiggy Genie — Food, made personal.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="brand-mark">t<span>✳</span></div>
+      <p class="eyebrow">YOUR PERSONAL FOOD COMPANION</p>
+      <h1>Good food.<br><span>Good mood.</span></h1>
+      <p class="auth-description">Meet Genie. Tell us what you're craving, and let the magic happen.</p>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="loginTab" type="button">Sign in</button>
+        <button class="auth-tab" id="registerTab" type="button">Create account</button>
+      </div>
+
+      <form id="authForm">
+        <div id="nameField" class="form-field hidden">
+          <label for="authName">Your name</label>
+          <input id="authName" type="text" placeholder="What should we call you?">
+        </div>
+
+        <div class="form-field">
+          <label for="authEmail">Email address</label>
+          <input id="authEmail" type="email" placeholder="you@example.com" required>
+        </div>
+
+        <div class="form-field">
+          <label for="authPassword">Password</label>
+          <input id="authPassword" type="password" placeholder="At least 8 characters" minlength="8" required>
+        </div>
+
+        <div id="profileFields" class="hidden">
+          <div class="form-field">
+            <label for="authCity">Your city</label>
+            <select id="authCity">
+              <option value="Hyderabad">Hyderabad</option>
+              <option value="Bengaluru">Bengaluru</option>
+              <option value="Mumbai">Mumbai</option>
+              <option value="Delhi">Delhi</option>
+              <option value="Chennai">Chennai</option>
+              <option value="Pune">Pune</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="authDiet">Food preference</label>
+            <select id="authDiet">
+              <option value="veg">Vegetarian</option>
+              <option value="jain">Jain</option>
+              <option value="eggetarian">Eggetarian</option>
+              <option value="nonveg">Non-vegetarian</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="authBudget">Default budget (₹)</label>
+            <input id="authBudget" type="number" min="1" value="2000" required>
+          </div>
+
+          <div class="form-field">
+            <label for="authAddress">Delivery address</label>
+            <input id="authAddress" type="text" placeholder="Enter your delivery address">
+          </div>
+        </div>
+
+        <p id="authError" class="error-message" role="alert"></p>
+        <button id="authSubmit" class="primary-button full-width" type="submit">Sign in to Genie <span>→</span></button>
+      </form>
+
+      <p class="auth-footnote">Your preferences stay yours. Your cart stays yours.</p>
+    </div>
+  </div>
+
+  <div id="appScreen" class="app-screen hidden">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Twiggy Genie home">
+        <span class="brand-symbol">t✳</span>
+        <span>twiggy<span class="brand-light">genie</span></span>
+      </a>
+
+      <div class="topbar-center">
+        <span class="online-dot"></span>
+        <span>Genie is ready to help</span>
+      </div>
+
+      <div class="topbar-user">
+        <span id="userInitial" class="avatar">G</span>
+        <span id="userName" class="user-name">Guest</span>
+        <button id="logoutButton" class="icon-button" title="Sign out" type="button">↗</button>
+      </div>
+    </header>
+
+    <main class="dashboard">
+      <aside class="left-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">DISCOVER</p>
+            <h2>Find your food.</h2>
+          </div>
+        </div>
+
+        <div class="search-box">
+          <span>⌕</span>
+          <input id="restaurantSearch" type="search" placeholder="Search restaurants...">
+        </div>
+
+        <div class="filter-row">
+          <select id="cityFilter" aria-label="City">
+            <option value="">My city</option>
+            <option>Bengaluru</option>
+            <option>Mumbai</option>
+            <option>Delhi</option>
+            <option>Hyderabad</option>
+            <option>Chennai</option>
+            <option>Pune</option>
+          </select>
+          <select id="cuisineFilter" aria-label="Cuisine">
+            <option value="">All cuisines</option>
+            <option>South Indian</option>
+            <option>North Indian</option>
+            <option>Chinese</option>
+            <option>Italian</option>
+            <option>Fast Food</option>
+          </select>
+        </div>
+
+        <div class="restaurant-list-heading">
+          <h3>Restaurants near you</h3>
+          <span id="restaurantCount" class="count-label">Loading...</span>
+        </div>
+
+        <div id="restaurantList" class="restaurant-list">
+          <div class="loading-state">Finding delicious options...</div>
+        </div>
+
+        <div class="profile-mini">
+          <div class="profile-mini-icon">✳</div>
+          <div>
+            <strong id="dietLabel">Your preferences</strong>
+            <span id="budgetLabel">Budget ₹2,000</span>
+          </div>
+        </div>
+      </aside>
+
+      <section class="chat-panel">
+        <div class="chat-heading">
+          <div class="genie-avatar">✳</div>
+          <div>
+            <p class="eyebrow">YOUR AI FOOD COMPANION</p>
+            <h2>Chat with Genie</h2>
+          </div>
+          <span class="chat-status"><span class="online-dot"></span> Online</span>
+        </div>
+
+        <div id="chatMessages" class="chat-messages" aria-live="polite">
+          <div class="welcome-card">
+            <div class="welcome-sparkle">✳</div>
+            <p class="eyebrow">HELLO, FOODIE</p>
+            <h2>What's cooking<br>in your mind?</h2>
+            <p>I'm Genie. Tell me what you're craving, and I'll find something you'll love.</p>
+            <div class="suggestion-list">
+              <button class="suggestion" type="button" data-prompt="Find me the best vegetarian restaurants nearby.">🥗 Find vegetarian food</button>
+              <button class="suggestion" type="button" data-prompt="I want something spicy under ₹300.">🌶️ Something spicy under ₹300</button>
+              <button class="suggestion" type="button" data-prompt="Show me Jain-friendly food options.">🌿 Jain-friendly options</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="toolActivity" class="tool-activity hidden"></div>
+
+        <form id="chatForm" class="chat-composer">
+          <textarea id="chatInput" rows="1" maxlength="3000" placeholder="Tell Genie what you're craving..." required></textarea>
+          <button id="sendButton" class="send-button" type="submit" aria-label="Send message">↑</button>
+        </form>
+        <p class="composer-note">Genie checks your preferences before recommending food.</p>
+      </section>
+
+      <aside class="right-panel">
+        <div class="cart-heading">
+          <div>
+            <p class="eyebrow">YOUR ORDER</p>
+            <h2>Your cart <span id="cartCount" class="cart-count">0</span></h2>
+          </div>
+          <span class="cart-bag">⌑</span>
+        </div>
+
+        <div id="cartRestaurant" class="cart-restaurant">Your next favourite meal starts here.</div>
+
+        <div id="cartItems" class="cart-items">
+          <div class="empty-cart">
+            <div class="empty-cart-icon">♧</div>
+            <h3>Your cart is waiting</h3>
+            <p>Ask Genie to add something delicious.</p>
+          </div>
+        </div>
+
+        <div class="cart-footer">
+          <div class="cart-total-row">
+            <span>Subtotal</span>
+            <strong id="cartTotal">₹0</strong>
+          </div>
+          <p class="cart-budget" id="cartBudget">Your default budget is ₹2,000.</p>
+          <button id="refreshCart" class="secondary-button full-width" type="button">Refresh cart</button>
+          <p class="cart-checkout-note">To preview and place an order, ask Genie in the chat. Genie will request your confirmation.</p>
+        </div>
+
+        <div class="secure-note"><span>✓</span> Your food preferences and cart are protected.</div>
+      </aside>
+    </main>
+
+    <div id="toast" class="toast" role="status"></div>
+  </div>
+
+  <script src="/app.js" defer></script>
+  <script src="/cart-controls.js" defer></script>
+  <script src="/cart-controls.js" defer></script>
+</body>
+</html>
