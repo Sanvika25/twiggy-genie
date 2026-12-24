@@ -707,7 +707,15 @@ async function executePendingConfirmation(user, message, token) {
     pendingConfirmations.delete(key);
 
     return {
-      reply: `Your order has been placed successfully. ${JSON.stringify(result)}`,
+      reply: [
+        "Your order has been placed successfully!",
+        `Restaurant: ${result.restaurant || "Confirmed"}`,
+        ...(Array.isArray(result.items) ? result.items.map(item => `${item.quantity || 1} × ${item.dish_name || "Item"} — ₹${Number(item.unit_price || 0).toLocaleString("en-IN")}`) : []),
+        result.total != null ? `Total: ₹${Number(result.total).toLocaleString("en-IN")}` : null,
+        result.orderId ? `Order ID: ${result.orderId}` : null,
+        result.status ? `Status: ${result.status}` : null,
+        "Thank you for ordering with Twiggy Genie!"
+      ].filter(Boolean).join("\n"),
       toolCalls: [
         {
           name: "place_order",
