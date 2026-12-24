@@ -578,7 +578,32 @@ function normalizeApprovalMessage(message) {
 function isExplicitConfirmation(message) {
   const normalized = normalizeApprovalMessage(message);
 
-  return /^(yes|yes please|yes place the order|yes go ahead|confirm|confirm order|place order|go ahead|proceed|proceed with order|i confirm|i approve|i confirm the order|please place the order|go ahead and place the order)$/.test(normalized);
+  if (!normalized) {
+    return false;
+  }
+
+  // A denial or cancellation anywhere in the message overrides an affirmative.
+  // This prevents messages such as "yes, but don't place it" from being treated
+  // as approval.
+  if (/\b(?:no|not|never|cancel|cancelled|canceled|stop|reject|decline|refuse|dont|don't)\b/.test(normalized)) {
+    return false;
+  }
+
+  // Preserve the short explicit confirmations already supported by the agent.
+  // A standalone yes is valid only because a current, unexpired preview is
+  // pending for this authenticated user.
+  if (/^(?:yes|yes please|yeah|yep|sure|okay|ok|yes place the order|yes go ahead|confirm|confirm order|place order|go ahead|proceed|proceed with order|i confirm|i approve|i confirm the order|please place the order|go ahead and place the order)$/.test(normalized)) {
+    return true;
+  }
+
+  // Also accept natural-language confirmations, including longer explicit
+  // statements such as "Yes, I explicitly approve placing the order shown
+  // in the preview. Place the order now."
+  const hasAffirmative = /\b(?:yes|yeah|yep|sure|okay|ok|approve|approved|confirm|confirmed|authorize|authorized|proceed|place|placing)\b/.test(normalized);
+  const hasOrderReference = /\b(?:order|it|this|that|preview|shown)\b/.test(normalized);
+  const hasAction = /\b(?:approve|approved|confirm|confirmed|authorize|authorized|proceed|place|placing|go ahead)\b/.test(normalized);
+
+  return hasAffirmative && hasOrderReference && hasAction;
 }
 
 function isExplicitBudgetApproval(message) {
