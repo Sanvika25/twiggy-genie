@@ -1,6 +1,10 @@
 
 (() => {
+  if (window.__twiggyCartControlsInitialized) return;
+  window.__twiggyCartControlsInitialized = true;
+
   const style = document.createElement("style");
+  style.id = "twiggy-cart-controls-style";
 
   style.textContent = `
     .cart-quantity-controls {
@@ -62,7 +66,9 @@
     }
   `;
 
-  document.head.appendChild(style);
+  if (!document.getElementById(style.id)) {
+    document.head.appendChild(style);
+  }
 
   const cartItems = document.getElementById("cartItems");
   const refreshButton = document.getElementById("refreshCart");
@@ -89,7 +95,9 @@
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error || "Cart request failed.");
+      throw new Error(
+        data.error?.message || data.error || "Cart request failed."
+      );
     }
 
     return data;
@@ -98,14 +106,14 @@
   function notify(message) {
     const toast = document.getElementById("toast");
 
-    if (toast) {
-      toast.textContent = message;
-      toast.classList.add("visible");
+    if (!toast) return;
 
-      setTimeout(() => {
-        toast.classList.remove("visible");
-      }, 2600);
-    }
+    toast.textContent = message;
+    toast.classList.add("visible");
+
+    setTimeout(() => {
+      toast.classList.remove("visible");
+    }, 2600);
   }
 
   function refreshCart() {
@@ -134,12 +142,11 @@
 
         if (!item?.dishId) return;
 
-        row.dataset.controlsReady = "true";
-        row.dataset.dishId = item.dishId;
-
         const details = row.firstElementChild;
-
         if (!details) return;
+
+        row.dataset.dishId = item.dishId;
+        row.dataset.controlsReady = "true";
 
         const controls = document.createElement("div");
         controls.className = "cart-quantity-controls";
@@ -183,7 +190,6 @@
 
   cartItems.addEventListener("click", async (event) => {
     const button = event.target.closest("button[data-action]");
-
     if (!button) return;
 
     const row = button.closest(".cart-item");
@@ -196,7 +202,7 @@
       row.querySelector(".cart-quantity-value")?.textContent || 1
     );
 
-    let path = `/api/cart/items/${encodeURIComponent(dishId)}`;
+    const path = `/api/cart/items/${encodeURIComponent(dishId)}`;
     let options = {};
     let successMessage = "";
 
@@ -237,29 +243,44 @@
     }
   });
 
-  const clearButton = document.createElement("button");
-  clearButton.type = "button";
-  clearButton.className = "clear-cart-button";
-  clearButton.textContent = "Clear entire cart";
-  refreshButton.insertAdjacentElement("afterend", clearButton);
+  // Keep exactly one Clear Cart button.
+  const existingClearButtons = [
+    ...document.querySelectorAll(".clear-cart-button")
+  ];
 
-  clearButton.addEventListener("click", async () => {
-    if (!getToken()) return;
+  existingClearButtons.slice(1).forEach((button) => button.remove());
 
-    if (!confirm("Remove every item from your cart?")) return;
+  let clearButton = existingClearButtons[0];
 
-    clearButton.disabled = true;
+  if (!clearButton) {
+    clearButton = document.createElement("button");
+    clearButton.type = "button";
+    clearButton.className = "clear-cart-button";
+    clearButton.textContent = "Clear entire cart";
+    refreshButton.insertAdjacentElement("afterend", clearButton);
+  }
 
-    try {
-      await request("/api/cart", { method: "DELETE" });
-      notify("Your cart has been cleared.");
-      refreshCart();
-    } catch (error) {
-      notify(error.message);
-    } finally {
-      clearButton.disabled = false;
-    }
-  });
+  if (!clearButton.dataset.listenerReady) {
+    clearButton.dataset.listenerReady = "true";
+
+    clearButton.addEventListener("click", async () => {
+      if (!getToken()) return;
+
+      if (!confirm("Remove every item from your cart?")) return;
+
+      clearButton.disabled = true;
+
+      try {
+        await request("/api/cart", { method: "DELETE" });
+        notify("Your cart has been cleared.");
+        refreshCart();
+      } catch (error) {
+        notify(error.message);
+      } finally {
+        clearButton.disabled = false;
+      }
+    });
+  }
 
   const observer = new MutationObserver(scheduleSync);
 

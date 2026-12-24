@@ -24,6 +24,36 @@ const chatSchema = z.object({
   ).max(20).default([])
 });
 
+function extractUpstreamStatus(error) {
+  const directStatus = Number(
+    error?.status ??
+    error?.statusCode ??
+    error?.response?.status ??
+    error?.error?.code ??
+    0
+  );
+
+  if (directStatus) return directStatus;
+
+  const message = error?.message;
+
+  if (typeof message === "string") {
+    try {
+      const parsed = JSON.parse(message);
+      return Number(
+        parsed?.error?.code ??
+        parsed?.code ??
+        parsed?.status ??
+        0
+      );
+    } catch {
+      return 0;
+    }
+  }
+
+  return 0;
+}
+
 // Register a new account.
 router.post("/register", async (req, res) => {
   try {
@@ -112,13 +142,28 @@ router.post("/agent/chat", requireAuth, async (req, res) => {
       input.history
     );
 
-    res.status(200).json(result);
+    const responseStatus = result.success === false
+      ? Number(result.httpStatus) || 502
+      : 200;
+
+    res.status(responseStatus).json(result);
   } catch (error) {
-    const status = error instanceof z.ZodError ? 400 : 422;
+    const upstreamStatus = extractUpstreamStatus(error);
+    const isTemporaryUpstreamFailure = [
+      408, 429, 500, 502, 503, 504
+    ].includes(upstreamStatus);
+
+    const status = error instanceof z.ZodError
+      ? 400
+      : isTemporaryUpstreamFailure
+        ? upstreamStatus
+        : 422;
 
     res.status(status).json({
       success: false,
-      error: error.message,
+      error: isTemporaryUpstreamFailure
+        ? "The AI service is temporarily unavailable. Please try again shortly."
+        : error.message,
       details: error instanceof z.ZodError
         ? error.issues
         : undefined

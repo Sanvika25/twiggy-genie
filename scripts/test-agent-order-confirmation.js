@@ -13,7 +13,9 @@ async function request(path, options = {}) {
   const data = await response.json();
 
   if (!response.ok) {
-    throw new Error(`${path} failed (${response.status}): ${JSON.stringify(data)}`);
+    throw new Error(
+      `${path} failed (${response.status}): ${JSON.stringify(data)}`
+    );
   }
 
   return data;
@@ -45,21 +47,18 @@ async function main() {
 
   console.log("SUCCESS: Test user created.");
 
-  console.log("\nSTEP 2: Adding one Medu Vada...");
+  console.log("\nSTEP 2: Adding the exact Medu Vada dish...");
 
   const addResponse = await chat(
     token,
-    "Add one Medu Vada to my cart."
+    "Add one Medu Vada with dish ID D0006 from Chaat Hub 1 to my cart."
   );
 
   console.log("Genie's response:", addResponse.reply);
 
   console.log("\nSTEP 3: Requesting order preview...");
 
-  const previewResponse = await chat(
-    token,
-    "Preview my order."
-  );
+  const previewResponse = await chat(token, "Preview my order.");
 
   console.log("Preview response:", JSON.stringify(previewResponse, null, 2));
 
@@ -90,7 +89,10 @@ async function main() {
     "Yes, place the order.",
     [
       { role: "user", text: "Preview my order." },
-      { role: "model", text: previewResponse.reply || "Here is your order preview." },
+      {
+        role: "model",
+        text: previewResponse.reply || "Here is your order preview.",
+      },
     ]
   );
 
