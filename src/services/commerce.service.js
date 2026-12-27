@@ -1,3 +1,4 @@
+import { findAllergenConflicts } from "../utils/allergens.js";
 
 import {
   restaurants,
@@ -35,13 +36,7 @@ function matchesDiet(dish, diet) {
 function matchesAllergens(dish, allergens = []) {
   if (!allergens.length) return true;
 
-  const dishAllergens = (dish.allergens ?? []).map(
-    allergen => String(allergen).toLowerCase().trim()
-  );
-
-  return !allergens.some(allergen =>
-    dishAllergens.includes(String(allergen).toLowerCase().trim())
-  );
+  return findAllergenConflicts(dish.allergens ?? [], allergens).length === 0;
 }
 
 /**

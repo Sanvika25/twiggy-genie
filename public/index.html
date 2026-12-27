@@ -95,6 +95,8 @@
         <span>Genie is ready to help</span>
       </div>
 
+      <button id="ordersButton" class="secondary-button" type="button">My Orders</button>
+
       <div class="topbar-user">
         <span id="userInitial" class="avatar">G</span>
         <span id="userName" class="user-name">Guest</span>
@@ -102,7 +104,7 @@
       </div>
     </header>
 
-    <main class="dashboard">
+    <main id="dashboard" class="dashboard">
       <aside class="left-panel">
         <div class="section-heading">
           <div>
@@ -220,11 +222,27 @@
       </aside>
     </main>
 
+    <section id="ordersScreen" class="orders-screen hidden">
+      <div class="orders-header">
+        <div>
+          <p class="eyebrow">YOUR ORDER HISTORY</p>
+          <h1>My Orders</h1>
+          <p>Every meal you've ordered, all in one place.</p>
+        </div>
+        <div class="orders-actions">
+          <button id="refreshOrders" class="secondary-button" type="button">Refresh</button>
+          <button id="backToDashboard" class="primary-button" type="button">← Back to Genie</button>
+        </div>
+      </div>
+      <div id="ordersList" class="orders-list">
+        <div class="loading-state">Loading your orders...</div>
+      </div>
+    </section>
+
     <div id="toast" class="toast" role="status"></div>
   </div>
 
   <script src="/app.js" defer></script>
-  <script src="/cart-controls.js" defer></script>
   <script src="/cart-controls.js" defer></script>
 </body>
 </html>

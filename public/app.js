@@ -395,6 +395,85 @@ async function loadCart() {
   }
 }
 
+async function loadOrders() {
+  const container = $("ordersList");
+  container.innerHTML = '<div class="loading-state">Loading your orders...</div>';
+
+  try {
+    const result = await api("/api/orders");
+    const orders = result.orders || [];
+
+    if (!orders.length) {
+      container.innerHTML = `
+        <div class="orders-empty">
+          <div>✳</div>
+          <h2>No orders yet</h2>
+          <p>Your placed orders will appear here.</p>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = orders.map(order => {
+      const items = (order.items || []).map(item => `
+        <div class="order-item">
+          <span>${escapeHTML(item.dish_name)} × ${Number(item.quantity)}</span>
+          <strong>${formatMoney(Number(item.unit_price) * Number(item.quantity))}</strong>
+        </div>
+      `).join("");
+
+      const date = order.createdAt
+        ? new Date(order.createdAt).toLocaleString("en-IN")
+        : "Date unavailable";
+
+      return `
+        <article class="order-card">
+          <div class="order-card-header">
+            <div>
+              <p class="eyebrow">ORDER PLACED</p>
+              <h2>${escapeHTML(order.restaurant || "Restaurant")}</h2>
+              <span class="order-date">${escapeHTML(date)}</span>
+            </div>
+            <span class="order-status">${escapeHTML(order.status)}</span>
+          </div>
+          <div class="order-items">${items}</div>
+          <div class="order-total">
+            <span>Total</span>
+            <strong>${formatMoney(order.total)}</strong>
+          </div>
+          <div class="order-footer">
+            <span>Order ID: ${escapeHTML(order.orderId)}</span>
+            <button class="secondary-button track-order-button"
+              type="button" data-order-id="${escapeHTML(order.orderId)}">
+              Track order
+            </button>
+          </div>
+          <div class="order-history">
+            Status history: ${escapeHTML((order.statusHistory || []).join(" → "))}
+          </div>
+        </article>
+      `;
+    }).join("");
+
+    container.querySelectorAll(".track-order-button").forEach(button => {
+      button.addEventListener("click", async () => {
+        try {
+          const result = await api(
+            `/api/orders/${encodeURIComponent(button.dataset.orderId)}`
+          );
+          const order = result.order;
+          showToast(`Order status: ${order.status}`);
+        } catch (error) {
+          showToast(error.message);
+        }
+      });
+    });
+  } catch (error) {
+    container.innerHTML =
+      `<div class="empty-state">${escapeHTML(error.message)}</div>`;
+  }
+}
+
 function formatMessage(text) {
   // Escape HTML before applying a small, safe Markdown subset.
   let safe = escapeHTML(text || "");
@@ -513,6 +592,19 @@ function bindEvents() {
   $("authForm").addEventListener("submit", handleAuth);
 
   $("logoutButton").addEventListener("click", () => logout());
+
+  $("ordersButton").addEventListener("click", async () => {
+    $("dashboard").classList.add("hidden");
+    $("ordersScreen").classList.remove("hidden");
+    await loadOrders();
+  });
+
+  $("refreshOrders").addEventListener("click", loadOrders);
+
+  $("backToDashboard").addEventListener("click", () => {
+    $("ordersScreen").classList.add("hidden");
+    $("dashboard").classList.remove("hidden");
+  });
   $("refreshCart").addEventListener("click", loadCart);
 
   $("restaurantSearch").addEventListener("input", renderRestaurants);

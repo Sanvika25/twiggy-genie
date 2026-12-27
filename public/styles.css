@@ -894,3 +894,125 @@ button {
     font-size: 36px;
   }
 }
+
+
+/* My Orders */
+.orders-screen {
+  max-width: 1050px;
+  margin: 30px auto;
+  padding: 28px;
+}
+.orders-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 25px;
+}
+.orders-header h1 {
+  margin: 0;
+  font: 800 30px Manrope, sans-serif;
+}
+.orders-header p:not(.eyebrow) {
+  color: var(--muted);
+  font-size: 13px;
+}
+.orders-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.orders-list {
+  display: grid;
+  gap: 16px;
+}
+.order-card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 22px;
+}
+.order-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+}
+.order-card h2 {
+  margin: 0 0 5px;
+  font: 800 18px Manrope, sans-serif;
+}
+.order-date,
+.order-history {
+  color: var(--muted);
+  font-size: 11px;
+}
+.order-status {
+  background: #eaf3e5;
+  color: var(--green);
+  padding: 7px 11px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 800;
+}
+.order-items {
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.order-item,
+.order-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 12px 0;
+  border-bottom: 1px solid #f0f0eb;
+  font-size: 12px;
+}
+.order-total {
+  font-weight: 700;
+  border-bottom: 0;
+}
+.order-total strong {
+  font: 800 19px Manrope, sans-serif;
+}
+.order-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 10px;
+}
+.order-history {
+  margin-top: 14px;
+}
+.orders-empty {
+  text-align: center;
+  padding: 60px 20px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.orders-empty h2 {
+  font-family: Manrope, sans-serif;
+}
+.orders-empty p {
+  color: var(--muted);
+  font-size: 13px;
+}
+@media (max-width: 720px) {
+  .orders-screen {
+    margin: 12px;
+    padding: 16px;
+  }
+  .orders-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .orders-header h1 {
+    font-size: 25px;
+  }
+}

@@ -1,3 +1,4 @@
+import { findAllergenConflicts } from "../utils/allergens.js";
 
 import { randomUUID } from "node:crypto";
 
@@ -71,16 +72,9 @@ function validateDishForUser(dish, user) {
     throw new Error("This dish does not meet your eggetarian preference.");
   }
 
-  const userAllergens = user.allergens.map((item) =>
-    item.toLowerCase().trim()
-  );
-
-  const dishAllergens = dish.allergens.map((item) =>
-    item.toLowerCase().trim()
-  );
-
-  const conflicts = userAllergens.filter((allergen) =>
-    dishAllergens.includes(allergen)
+  const conflicts = findAllergenConflicts(
+    dish.allergens ?? [],
+    user.allergens ?? []
   );
 
   if (conflicts.length > 0) {

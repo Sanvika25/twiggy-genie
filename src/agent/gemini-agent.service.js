@@ -4,6 +4,8 @@ import {
   dishesByRestaurantId
 } from "../data/dataset.js";
 
+import db from "../config/database.js";
+
 const API_KEY = process.env.GEMINI_API_KEY;
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
@@ -632,17 +634,40 @@ async function executePendingConfirmation(user, message, token) {
   cleanExpiredConfirmations();
 
   const key = String(user.id);
-  const pending = pendingConfirmations.get(key);
+  let pending = pendingConfirmations.get(key);
 
+  // Recover the latest valid preview from SQLite if in-memory state is absent.
   if (!pending) {
-    return null;
+    const saved = db.prepare(`
+      SELECT id, total, expires_at
+      FROM confirmations
+      WHERE user_id = ?
+        AND used = 0
+        AND expires_at > ?
+      ORDER BY expires_at DESC
+      LIMIT 1
+    `).get(user.id, new Date().toISOString());
+
+    if (saved) {
+      pending = {
+        confirmationId: saved.id,
+        total: Number(saved.total),
+        requiresBudgetApproval: Number(saved.total) > 2000,
+        orderApproved: false,
+        budgetApproved: false,
+        stage: "awaiting_order_confirmation",
+        expiresAt: new Date(saved.expires_at).getTime()
+      };
+      pendingConfirmations.set(key, pending);
+    }
   }
+
+  if (!pending) return null;
 
   if (pending.expiresAt <= Date.now()) {
     pendingConfirmations.delete(key);
-
     return {
-      reply: "That order preview has expired. Please ask me to preview your cart again.",
+      reply: "That order preview has expired. Please preview your cart again.",
       toolCalls: [],
       awaitingConfirmation: false
     };
@@ -650,7 +675,6 @@ async function executePendingConfirmation(user, message, token) {
 
   if (isExplicitRejection(message)) {
     pendingConfirmations.delete(key);
-
     return {
       reply: "Understood. I have not placed the order.",
       toolCalls: [],
@@ -661,7 +685,7 @@ async function executePendingConfirmation(user, message, token) {
   if (!pending.orderApproved) {
     if (!isExplicitConfirmation(message)) {
       return {
-        reply: "I haven't received your explicit order confirmation yet. Your order has not been placed. Please confirm the order or say no.",
+        reply: "Your order has not been placed. Please explicitly confirm the preview or say no.",
         toolCalls: [],
         awaitingConfirmation: true
       };
@@ -672,9 +696,8 @@ async function executePendingConfirmation(user, message, token) {
     if (pending.requiresBudgetApproval) {
       pending.stage = "awaiting_budget_approval";
       pendingConfirmations.set(key, pending);
-
       return {
-        reply: `You have confirmed the order. However, the total is ₹${pending.total}, which exceeds your ₹2,000 approval threshold. I need your separate approval before placing it. Please say "I approve the higher total" to proceed. Your order has NOT been placed yet.`,
+        reply: `You have confirmed the order. The total is ₹${pending.total}, above the ₹2,000 approval threshold. Please separately say "I approve the higher total". Your order has NOT been placed.`,
         toolCalls: [],
         awaitingConfirmation: true
       };
@@ -684,25 +707,19 @@ async function executePendingConfirmation(user, message, token) {
   if (pending.requiresBudgetApproval && !pending.budgetApproved) {
     if (!isExplicitBudgetApproval(message)) {
       return {
-        reply: `Your order is still awaiting separate budget approval. The total is ₹${pending.total}. Please explicitly say "I approve the higher total" if you want to proceed. A normal yes is not sufficient. Your order has NOT been placed.`,
+        reply: `The total is ₹${pending.total}. Please explicitly say "I approve the higher total" to proceed. Your order has NOT been placed.`,
         toolCalls: [],
         awaitingConfirmation: true
       };
     }
-
     pending.budgetApproved = true;
-    pendingConfirmations.set(key, pending);
   }
 
   try {
-    const result = await callMcpTool(
-      token,
-      "place_order",
-      {
-        confirmationId: pending.confirmationId,
-        budgetApproved: pending.budgetApproved
-      }
-    );
+    const result = await callMcpTool(token, "place_order", {
+      confirmationId: pending.confirmationId,
+      budgetApproved: pending.budgetApproved
+    });
 
     pendingConfirmations.delete(key);
 
@@ -710,29 +727,32 @@ async function executePendingConfirmation(user, message, token) {
       reply: [
         "Your order has been placed successfully!",
         `Restaurant: ${result.restaurant || "Confirmed"}`,
-        ...(Array.isArray(result.items) ? result.items.map(item => `${item.quantity || 1} × ${item.dish_name || "Item"} — ₹${Number(item.unit_price || 0).toLocaleString("en-IN")}`) : []),
-        result.total != null ? `Total: ₹${Number(result.total).toLocaleString("en-IN")}` : null,
+        ...(Array.isArray(result.items)
+          ? result.items.map(item =>
+              `${item.quantity || 1} × ${item.dish_name || "Item"} — ₹${Number(item.unit_price || 0).toLocaleString("en-IN")}`
+            )
+          : []),
+        result.total != null
+          ? `Total: ₹${Number(result.total).toLocaleString("en-IN")}`
+          : null,
         result.orderId ? `Order ID: ${result.orderId}` : null,
         result.status ? `Status: ${result.status}` : null,
         "Thank you for ordering with Twiggy Genie!"
       ].filter(Boolean).join("\n"),
-      toolCalls: [
-        {
-          name: "place_order",
-          arguments: {
-            confirmationId: pending.confirmationId,
-            budgetApproved: pending.budgetApproved
-          },
-          result
-        }
-      ],
+      toolCalls: [{
+        name: "place_order",
+        arguments: {
+          confirmationId: pending.confirmationId,
+          budgetApproved: pending.budgetApproved
+        },
+        result
+      }],
       awaitingConfirmation: false
     };
   } catch (error) {
     pendingConfirmations.delete(key);
-
     return {
-      reply: `I could not place your order: ${error.message}. Please review your cart and preview it again.`,
+      reply: `I could not place your order: ${error.message}. Please preview your cart again.`,
       toolCalls: [],
       awaitingConfirmation: false
     };

@@ -1,3 +1,4 @@
+import { findAllergenConflicts } from "../utils/allergens.js";
 
 import { randomUUID } from "node:crypto";
 
@@ -91,12 +92,9 @@ function getCartSnapshot(user) {
       throw new Error(`Diet restriction violated by ${dish.name}.`);
     }
 
-    const userAllergens = (user.allergens ?? []).map(item =>
-      String(item).toLowerCase().trim()
-    );
-
-    const conflicts = (dish.allergens ?? []).filter(allergen =>
-      userAllergens.includes(String(allergen).toLowerCase().trim())
+    const conflicts = findAllergenConflicts(
+      dish.allergens ?? [],
+      user.allergens ?? []
     );
 
     if (conflicts.length > 0) {
@@ -378,6 +376,18 @@ export function placeOrder(user, confirmationId, budgetApproved = false) {
   createOrder();
 
   return trackOrder(user.id, orderId);
+}
+
+// Retrieve all orders belonging to the authenticated user.
+export function listOrders(userId) {
+  const orders = db.prepare(`
+    SELECT id
+    FROM orders
+    WHERE user_id = ?
+    ORDER BY created_at DESC
+  `).all(userId);
+
+  return orders.map(order => trackOrder(userId, order.id));
 }
 
 // Retrieve an order only if it belongs to the authenticated user.

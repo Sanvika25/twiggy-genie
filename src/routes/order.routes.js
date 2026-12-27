@@ -8,7 +8,8 @@ import {
   previewOrder,
   placeOrder,
   trackOrder,
-  cancelOrder
+  cancelOrder,
+  listOrders
 } from "../services/order.service.js";
 
 const router = Router();
@@ -59,6 +60,19 @@ router.post("/place", requireAuth, (req, res) => {
       details: error instanceof z.ZodError
         ? error.issues
         : undefined
+    });
+  }
+});
+
+// Retrieve all orders belonging to the authenticated user.
+router.get("/", requireAuth, (req, res) => {
+  try {
+    const orders = listOrders(req.user.id);
+    res.json({ success: true, orders });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: error.message
     });
   }
 });

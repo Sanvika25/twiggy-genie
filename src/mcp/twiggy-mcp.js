@@ -1,3 +1,4 @@
+import { findAllergenConflicts } from "../utils/allergens.js";
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
@@ -68,17 +69,7 @@ function isDishAllowed(dish, user) {
     return false;
   }
 
-  const dishAllergens = (dish.allergens ?? []).map(
-    allergen => String(allergen).toLowerCase().trim()
-  );
-
-  const userAllergens = user.allergens ?? [];
-
-  if (
-    userAllergens.some(allergen =>
-      dishAllergens.includes(String(allergen).toLowerCase().trim())
-    )
-  ) {
+  if (findAllergenConflicts(dish.allergens ?? [], user.allergens ?? []).length) {
     return false;
   }
 
